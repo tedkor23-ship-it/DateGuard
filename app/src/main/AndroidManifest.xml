@@ -1,12 +1,17 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
     <uses-permission android:name="android.permission.INTERNET"/>
     <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS"
-        tools:ignore="ProtectedPermissions" xmlns:tools="http://schemas.android.com/tools"/>
+        tools:ignore="ProtectedPermissions"/>
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE"/>
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
 
-    <application android:label="DataGuard "android:theme="@android:style/Theme.Material.NoActionBar">
+    <application
+        android:label="DataGuard"
+        android:theme="@android:style/Theme.Material.NoActionBar">
+
         <activity android:name=".MainActivity" android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
@@ -14,15 +19,22 @@
             </intent-filter>
         </activity>
 
-        <service android:name=".GuardService" android:exported="false"
+        <service
+            android:name=".GuardService"
+            android:exported="false"
             android:foregroundServiceType="specialUse">
-            <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
                 android:value="Monitors mobile data usage and warns the user"/>
         </service>
 
-        <service android:name=".BlockVpnService" android:exported="false"
+        <service
+            android:name=".BlockVpnService"
+            android:exported="false"
             android:permission="android.permission.BIND_VPN_SERVICE">
-            <intent-filter><action android:name="android.net.VpnService"/></intent-filter>
+            <intent-filter>
+                <action android:name="android.net.VpnService"/>
+            </intent-filter>
         </service>
     </application>
 </manifest>
