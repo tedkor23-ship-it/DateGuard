@@ -188,7 +188,7 @@ class MainActivity : Activity() {
     override fun onResume() { super.onResume(); handler.post(tick) }
     override fun onPause() { handler.removeCallbacks(tick); super.onPause() }
 
-    // ---- Էկրանի թարմացում ----
+        // ---- Էկրանի թարմացում ----
     private fun refresh() {
         if (!prefs.getBoolean("active", false)) {
             setStatus("Անջատված", GRAY)
@@ -197,17 +197,38 @@ class MainActivity : Activity() {
             bar.progress = 0
             return
         }
-        val rem = remainingBytes()
-        if (rem == null) {
+        val left: Long? = remainingBytes()
+        if (left == null) {
             setStatus("Սխալ", RED)
             bigText.text = "—"
             subText.text = "Տվյալները չեն կարդացվում. ստուգիր Usage access-ը"
             return
         }
-        val threshold = prefs.getLong("thresholdBytes", 10L * 1024 * 1024)
-        val initial = prefs.getLong("remainingAtStart", 1).coerceAtLeast(1)
-        val shown = rem.coerceAtLeast(0)
+        val limit = prefs.getLong("thresholdBytes", 10485760L)
+        val initial = maxOf(prefs.getLong("remainingAtStart", 1L), 1L)
+        val shown = maxOf(left, 0L)
         bigText.text = fmt(shown)
-        bar.progress = (shown * 1000 / initial).coerceIn(0, 1000).toInt()
+        bar.progress = minOf(1000L, shown * 1000L / initial).toInt()
 
-        if (rem
+        val blocked = minOf(left, limit) == left
+        if (blocked) {
+            setStatus("Ինտերնետը արգելափակված է", RED)
+            bar.progressTintList = ColorStateList.valueOf(RED)
+            subText.text = "Սեղմիր «Թույլատրել ինտերնետը»՝ շարունակելու համար"
+        } else {
+            setStatus("Հսկում է", GREEN)
+            bar.progressTintList = ColorStateList.valueOf(GREEN)
+            subText.text = "Կանջատի, երբ մնա " + (limit / 1048576L) + " MB"
+        }
+    }
+
+    private fun setStatus(t: String, color: Int) {
+        chip.text = t
+        chip.background = shape(color, 50)
+    }
+
+    private fun fmt(b: Long): String {
+        val mb = b / 1048576.0
+        val big = maxOf(mb, 1024.0) == mb
+        return if (big) String.format("%.2f GB", mb / 1024.0) else "${mb.toLong()} MB"
+    }
