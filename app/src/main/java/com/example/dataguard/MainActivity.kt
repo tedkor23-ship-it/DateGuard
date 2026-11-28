@@ -68,7 +68,6 @@ class MainActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        // ---- Քարտ՝ կարգավիճակով ----
         chip = label("Անջատված", 13f, Color.WHITE, true).apply {
             setPadding(dp(14), dp(6), dp(14), dp(6))
             background = shape(GRAY, 50)
@@ -91,7 +90,6 @@ class MainActivity : Activity() {
             addView(chip); addView(bigText); addView(subText); addView(bar)
         }
 
-        // ---- Քարտ՝ մուտքագրում ----
         quotaInput = EditText(this).apply {
             hint = "Օր.՝ 500"
             inputType = InputType.TYPE_CLASS_NUMBER
@@ -143,7 +141,6 @@ class MainActivity : Activity() {
         }
         setContentView(scroll)
 
-        // ---- Կոճակների գործողություններ ----
         start.setOnClickListener {
             val mb = quotaInput.text.toString().toLongOrNull()
             if (mb == null) { toast("Գրիր MB-ը"); return@setOnClickListener }
@@ -188,7 +185,6 @@ class MainActivity : Activity() {
     override fun onResume() { super.onResume(); handler.post(tick) }
     override fun onPause() { handler.removeCallbacks(tick); super.onPause() }
 
-        // ---- Էկրանի թարմացում ----
     private fun refresh() {
         if (!prefs.getBoolean("active", false)) {
             setStatus("Անջատված", GRAY)
@@ -232,3 +228,24 @@ class MainActivity : Activity() {
         val big = maxOf(mb, 1024.0) == mb
         return if (big) String.format("%.2f GB", mb / 1024.0) else "${mb.toLong()} MB"
     }
+
+    private fun remainingBytes(): Long? = try {
+        val start = prefs.getLong("startTime", 0)
+        val nsm = getSystemService(NetworkStatsManager::class.java)
+        val b = nsm.querySummaryForDevice(ConnectivityManager.TYPE_MOBILE, null, start, System.currentTimeMillis())
+        prefs.getLong("remainingAtStart", 0) - (b.rxBytes + b.txBytes)
+    } catch (e: Exception) { null }
+
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        if (requestCode == 1 && resultCode == RESULT_OK) toast("Հիմա նորից սեղմիր «Միացնել»")
+    }
+
+    private fun hasUsageAccess(): Boolean {
+        val ops = getSystemService(APP_OPS_SERVICE) as AppOpsManager
+        return ops.unsafeCheckOpNoThrow(
+            AppOpsManager.OPSTR_GET_USAGE_STATS, Process.myUid(), packageName
+        ) == AppOpsManager.MODE_ALLOWED
+    }
+
+    private fun toast(s: String) = Toast.makeText(this, s, Toast.LENGTH_LONG).show()
+}
