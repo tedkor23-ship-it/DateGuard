@@ -61,11 +61,16 @@ class MainActivity : Activity() {
             startService(Intent(this, BlockVpnService::class.java).setAction("STOP"))
         }
 
-        setContentView(LinearLayout(this).apply {
+        val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(48, 96, 48, 48)
+            addView(TextView(context).apply { text = "DataGuard"; textSize = 24f })
             addView(quotaInput); addView(start); addView(allow); addView(stop)
-        })
+        }
+        root.setOnApplyWindowInsetsListener { v, insets ->
+            v.setPadding(48, insets.systemWindowInsetTop + 48, 48, insets.systemWindowInsetBottom + 48)
+            insets
+        }
+        setContentView(root)
     }
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
